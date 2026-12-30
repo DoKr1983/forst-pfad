@@ -322,6 +322,7 @@ function calcSaxonGrade(pct) {
 
 // ===================== NAVIGATION =====================
 let session = null;
+let discoveredPins = {};
 
 function navigate(tab) {
   document.querySelectorAll('.tab-btn').forEach(b => b.classList.toggle('active', b.dataset.tab === tab));
@@ -408,7 +409,10 @@ function openStage(id) {
       <div class="media-placeholder" style="display:none;">
         🖼️ Platzhalter für <b>${s.img}</b><br>Lade das Bild einfach in den Ordner <code>assets/</code> hoch.
       </div>
-      <div class="pin-hint">Tippe die Zahlen-Pins 1–${s.pins.length} auf dem Bild an!</div>
+      <div class="pin-counter-row">
+        <div class="pin-hint" style="margin-top:0;">Tippe die Zahlen-Pins 1–${s.pins.length} auf dem Bild an!</div>
+        <span id="pin-counter" class="pin-counter">Entdeckt: ${(discoveredPins[s.id] ? discoveredPins[s.id].size : 0)} / ${s.pins.length} Pins</span>
+      </div>
       <div id="pin-info" class="pin-info hidden"></div>
     `
     : `
@@ -472,7 +476,7 @@ function openStage(id) {
       <p style="font-size:0.98rem;margin:0;">${s.text}</p>
       ${chunksHtml}
       <div class="mnemonic">💡 ${s.mnemonic}</div>
-      <button class="btn btn-primary" style="margin-top:16px;" onclick="startStageCheck(${s.id})">Verstanden → Mini-Check starten</button>
+      <button class="btn btn-accent" style="margin-top:16px;" onclick="startStageCheck(${s.id})">🎯 Mini-Check starten (+15 🪙)</button>
     </div>
   `;
   const activeTab = document.querySelector('.stage-tab.active');
@@ -495,6 +499,17 @@ function selectPin(stageId, pinId) {
   if (activeBtn) {
     activeBtn.classList.add('active');
     activeBtn.classList.add('found');
+  }
+  if (!discoveredPins[stageId]) discoveredPins[stageId] = new Set();
+  discoveredPins[stageId].add(pinId);
+  const counterEl = document.getElementById('pin-counter');
+  if (counterEl) {
+    const foundCount = discoveredPins[stageId].size;
+    const totalCount = s.pins.length;
+    counterEl.textContent = foundCount >= totalCount
+      ? `Alle ${totalCount} Pins entdeckt! ✓`
+      : `Entdeckt: ${foundCount} / ${totalCount} Pins`;
+    counterEl.classList.toggle('complete', foundCount >= totalCount);
   }
 
   const box = document.getElementById('pin-info');
