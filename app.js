@@ -265,6 +265,19 @@ const QUESTIONS = [
   { id: 'q40', kind: 'mc', isCore: false, q: '[EXTRA] Welche Rolle spielt Totholz im Wald?', options: ['Lebensraum für Käfer, Pilze und Spechte', 'Es ist wertlos und muss komplett entfernt werden', 'Es verhindert jedes Pflanzenwachstum', 'Es löst sich sofort in Luft auf'], correct: 0, exp: 'Totholz fördert Artenvielfalt und Nährstoffkreislauf.' }
 ];
 
+
+const EICHI_TIPS = {
+  1: 'Tipp von Eichi: Schau dir erst alle 5 Pins im Waldbild an – von der Baumkrone bis zu den Wurzeln!',
+  2: 'Merkhilfe: Fichte = spitz & stechend, Tanne = flach & weich. Und die Lärche wirft im Herbst ihre Nadeln ab!',
+  3: 'Achtung: Ob Lamellen oder Röhren unter dem Hut sitzen, verrät NICHTS über die Giftigkeit eines Pilzes!',
+  4: 'Moospolster wirken wie riesige Schwämme – sie speichern Regenwasser und schützen den Waldboden.',
+  5: 'Der Pfeil → bedeutet in einer Nahrungskette immer „wird gefressen von“.',
+  6: 'Denk an die 4 Wald-Regeln: kein Müll, kein Feuer, leise sein und Tiere & Pflanzen achten.',
+  7: 'Frühblüher starten so früh, weil die Laubbäume im März noch kein dichtes Blätterdach haben.',
+  8: 'Lebensraum + Lebensgemeinschaft ergeben zusammen ein Ökosystem!',
+  9: 'Mischwälder mit Totholz sind viel widerstandsfähiger gegen Stürme und Schädlinge als Monokulturen.'
+};
+
 // ===================== STATE =====================
 const DEFAULT_STATE = {
   userName: 'Niklas',
@@ -273,7 +286,8 @@ const DEFAULT_STATE = {
   streak: 1,
   lastVisit: new Date().toISOString().slice(0,10),
   completedStages: [],
-  highScore: 0
+  highScore: 0,
+  upgrades: []
 };
 let state = Object.assign({}, DEFAULT_STATE, JSON.parse(localStorage.getItem('forst_pfad_state') || '{}'));
 
@@ -335,30 +349,74 @@ function navigate(tab) {
 }
 
 // ===================== HOME =====================
+let tourStep = -1;
+const TOUR_STEPS = [
+  { img: 'assets/eichi-tipp.webp', title: '1. Lernpfad', text: 'Entdecke die 9 Etappen mit interaktiven Pins, Klappkarten und meinen Ranger-Tipps!' },
+  { img: 'assets/eichi-erklaer.webp', title: '2. Training & LK-Test', text: 'Übe gezielt Kern- und Extrastoff, sammle Münzen und hol dir am Ende deine Note als Urkunde.' },
+  { img: 'assets/eichi-warnung.webp', title: '3. Wald-Sprint', text: 'Im neuen Turbo-Quiz-Rennen entscheidest DU mit deinem Wissen, wer gewinnt – und kannst Tuning-Items freischalten!' }
+];
+
+function toggleTour(step) {
+  tourStep = step;
+  renderHome();
+}
+
 function renderHome() {
   const coreDone = STAGES.filter(s => s.type === 'core' && state.completedStages.includes(s.id)).length;
-  document.getElementById('app').innerHTML = `
-    <div class="card">
-      <h2 style="margin:0 0 6px;">Willkommen auf dem Forst-Pfad! 🌲</h2>
-      <p style="margin:0 0 12px;color:var(--muted);font-size:0.95rem;">
-        Erst <b>Thema für Thema verstehen</b>, dann gezielt üben &amp; mit dem LK-Test prüfen (6. Klasse, Gymnasium Sachsen).
-      </p>
-      <label style="font-size:0.85rem;font-weight:700;display:block;margin-bottom:6px;">Mitschüler-Modus (Name für Urkunde):</label>
-      <div style="display:flex;gap:8px;margin-bottom:14px;">
-        <input type="text" id="name-input" value="${state.userName}">
-        <button class="btn btn-primary btn-sm" onclick="updateName()">OK</button>
+  const totalPct = Math.round((state.completedStages.length / STAGES.length) * 100);
+  const tourHtml = tourStep >= 0 && TOUR_STEPS[tourStep] ? `
+    <div class="tour-box">
+      <div class="eichi-row" style="margin-bottom:8px;">
+        <img src="${TOUR_STEPS[tourStep].img}" alt="Eichi" class="eichi-avatar" style="width:60px;height:60px;">
+        <div>
+          <div style="font-weight:800;color:var(--primary);">${TOUR_STEPS[tourStep].title}</div>
+          <div style="font-size:0.88rem;color:var(--text);">${TOUR_STEPS[tourStep].text}</div>
+        </div>
       </div>
-      <button class="btn btn-primary" onclick="navigate('path')">🗺️ Lernpfad öffnen (${coreDone}/6 Kern-Etappen)</button>
-      <div class="grid-2" style="margin-top:10px;">
-        <button class="btn btn-secondary" onclick="navigate('train')">🎯 Training</button>
-        <button class="btn btn-accent" onclick="navigate('exam')">📝 LK-Test</button>
+      <div style="display:flex;gap:8px;justify-content:flex-end;">
+        ${tourStep < TOUR_STEPS.length - 1
+          ? `<button class="btn btn-primary btn-sm" onclick="toggleTour(${tourStep + 1})">Weiter →</button>`
+          : `<button class="btn btn-accent btn-sm" onclick="toggleTour(-1)">Alles klar! ✓</button>`}
+        <button class="btn btn-outline btn-sm" onclick="toggleTour(-1)">Schließen</button>
+      </div>
+    </div>
+  ` : '';
+
+  document.getElementById('app').innerHTML = `
+    <div class="card hero-card">
+      <div class="hero-img-wrap">
+        <img src="assets/welcome-hero.webp" alt="Willkommen auf dem Forst-Pfad" onerror="this.style.display='none';">
+      </div>
+      <div class="hero-body">
+        <div class="eichi-row">
+          <img src="assets/eichi-tipp.webp" alt="Eichi der Wald-Ranger" class="eichi-avatar" onerror="this.style.display='none';">
+          <div class="eichi-bubble">
+            <b>Eichi sagt:</b> „Hallo <b>${state.userName}</b>! Bereit für den Wald? Ich begleite dich durch alle 9 Etappen.“
+          </div>
+        </div>
+        ${tourHtml}
+        <button class="btn btn-primary" onclick="navigate('path')">🗺️ Lernpfad öffnen (${coreDone}/6 Kern-Etappen)</button>
+        <div class="grid-2" style="margin-top:10px;">
+          <button class="btn btn-secondary" onclick="navigate('train')">🎯 Training</button>
+          <button class="btn btn-accent" onclick="navigate('exam')">📝 LK-Test</button>
+        </div>
+        ${tourStep < 0 ? `<button class="btn btn-outline btn-sm" style="width:100%;margin-top:10px;" onclick="toggleTour(0)">📖 Kurze App-Tour mit Eichi zeigen</button>` : ''}
       </div>
     </div>
     <div class="card">
-      <h3 style="margin:0 0 6px;">📊 Dein Stand</h3>
-      <p style="margin:0;font-size:0.92rem;color:var(--muted);">
-        Name: <b>${state.userName}</b> • Streak: <b>${state.streak} Tag(e)</b> • Münzen: <b>${state.coins} 🪙</b> • Highscore: <b>${state.highScore} ⭐</b>
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px;">
+        <h3 style="margin:0;">📊 Dein Stand</h3>
+        <span style="font-size:0.85rem;font-weight:800;color:var(--primary);">${totalPct}% geschafft</span>
+      </div>
+      <div class="progress-wrap" style="margin:8px 0 10px;"><div class="progress-bar" style="width:${totalPct}%"></div></div>
+      <p style="margin:0 0 12px;font-size:0.9rem;color:var(--muted);">
+        Streak: <b>${state.streak} Tag(e)</b> • Münzen: <b>${state.coins} 🪙</b> • Highscore: <b>${state.highScore} ⭐</b>
       </p>
+      <label style="font-size:0.8rem;font-weight:700;color:var(--muted);display:block;margin-bottom:4px;">Wer lernt heute? (Name für Urkunde):</label>
+      <div style="display:flex;gap:8px;">
+        <input type="text" id="name-input" value="${state.userName}">
+        <button class="btn btn-outline btn-sm" onclick="updateName()">OK</button>
+      </div>
     </div>
   `;
 }
@@ -476,6 +534,10 @@ function openStage(id) {
       <p style="font-size:0.98rem;margin:0;">${s.text}</p>
       ${chunksHtml}
       <div class="mnemonic">💡 ${s.mnemonic}</div>
+      <div class="${s.id === 3 || s.id === 6 ? 'eichi-warn-box' : 'eichi-tip-box'}">
+        <img src="assets/${s.id === 3 || s.id === 6 ? 'eichi-warnung.webp' : 'eichi-erklaer.webp'}" alt="Eichi Tipp" onerror="this.style.display='none';">
+        <div style="font-size:0.88rem;"><b>Eichis Ranger-Tipp:</b> ${EICHI_TIPS[s.id] || ''}</div>
+      </div>
       <button class="btn btn-accent" style="margin-top:16px;" onclick="startStageCheck(${s.id})">🎯 Mini-Check starten (+15 🪙)</button>
     </div>
   `;
@@ -677,7 +739,7 @@ function renderSessionEnd() {
     }
     document.getElementById('app').innerHTML = `
       <div class="card" style="text-align:center;">
-        <div style="font-size:3rem;">🌟</div>
+        <img src="assets/eichi-erfolg.webp" alt="Eichi feiert" class="eichi-success-img" onerror="this.style.display='none';">
         <h2>Etappe ${session.stageId} abgeschlossen!</h2>
         <p style="color:var(--muted);">Super, ${state.userName}! +15 Bonus-Münzen.</p>
         <button class="btn btn-primary" onclick="renderPath()">Zurück zum Lernpfad</button>
@@ -691,6 +753,7 @@ function renderSessionEnd() {
     document.getElementById('app').innerHTML = `
       <div class="card">
         <div class="certificate">
+          <img src="assets/eichi-erfolg.webp" alt="Eichi gratuliert" class="eichi-success-img" style="width:92px;height:92px;" onerror="this.style.display='none';">
           <div style="font-size:0.85rem;font-weight:800;color:var(--primary);">URKUNDE • FORST-PFAD</div>
           <h2 style="margin:6px 0;">${state.userName}</h2>
           <p style="margin:0;color:var(--muted);">Biologie – Thema Wald (6. Klasse, Gymnasium Sachsen)</p>
