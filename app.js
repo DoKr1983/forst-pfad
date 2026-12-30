@@ -1,65 +1,225 @@
-// ===================== 9-ETAPPEN-LERNPFAD =====================
+// ===================== 9-ETAPPEN-LERNPFAD (VOLLSTÄNDIG) =====================
 const STAGES = [
   {
     id: 1, type: 'core', title: 'Stockwerkbau & Baumteile', img: 'assets/etappe-01.webp',
-    text: 'Ein Wald ist von oben nach unten in 5 Schichten gegliedert: <b>Baumschicht</b> (über 5 m, z. B. Rotbuche, Stieleiche, Fichte), <b>Strauchschicht</b> (bis 5 m, z. B. Holunder, Haselnuss), <b>Krautschicht</b> (bis 1 m, z. B. Waldsauerklee, Farne), <b>Moosschicht</b> und <b>Boden-/Wurzelschicht</b> (Würmer, Asseln, Wurzeln).',
+    text: 'Ein Wald ist von oben nach unten in 5 Schichten gegliedert: <b>Baumschicht</b> (über 5 m), <b>Strauchschicht</b> (bis 5 m), <b>Krautschicht</b> (bis 1 m), <b>Moosschicht</b> und <b>Boden-/Wurzelschicht</b>.',
     mnemonic: 'Von oben nach unten: <b>B</b>äume <b>s</b>tehen <b>k</b>urz <b>m</b>it <b>W</b>urzeln.',
-    checks: ['q13', 'q17', 'q9'],
+    checks: ['q13', 'q17', 'q9', 'q23', 'q24'],
     pins: [
       { id: 1, label: 'Baumschicht', top: 24, left: 52, info: '<b>Höhe:</b> über 5 m (bis ca. 40 m).<br><b>Beispiele:</b> Rotbuche, Stieleiche, Fichte, Kiefer, Birke.' },
       { id: 2, label: 'Strauchschicht', top: 50, left: 52, info: '<b>Höhe:</b> bis ca. 5 m.<br><b>Beispiele:</b> Holunder, Haselnuss, Eberesche, Brombeere.' },
       { id: 3, label: 'Krautschicht', top: 64, left: 52, info: '<b>Höhe:</b> bis ca. 1 m.<br><b>Beispiele:</b> Waldsauerklee, Maiglöckchen, Wald-Erdbeere, Farne.' },
       { id: 4, label: 'Moosschicht', top: 75, left: 52, info: '<b>Höhe:</b> dicht am Boden.<br><b>Beispiele:</b> Goldenes Frauenhaarmoos, Pilze, Totholz-Bewohner.' },
       { id: 5, label: 'Boden- / Wurzelschicht', top: 89, left: 52, info: '<b>Bereich:</b> im Erdboden.<br><b>Beispiele:</b> Baumwurzeln, Regenwürmer, Asseln, Bodenpilze.' }
+    ],
+    chunks: [
+      {
+        title: 'Aufbau eines Nadelbaums',
+        items: [
+          'Teile: <b>Krone, Nadeln, Zapfen, Ast, Stamm, Wurzeln</b>.',
+          'Zapfen enthalten die Samen; Nadeln sind meist ganzjährig am Baum.'
+        ]
+      },
+      {
+        title: 'Aufbau eines Laubbaums',
+        items: [
+          'Teile: <b>Krone, Frucht, Blatt, Ast, Stamm, Wurzeln</b>.',
+          'Stamm trägt die Krone und leitet Wasser sowie Nährstoffe.'
+        ]
+      },
+      {
+        title: 'Wurzelsysteme: tief vs. flach verwurzelt',
+        items: [
+          '<b>Tiefwurzler</b> (z. B. Eiche, Kiefer) erreichen tiefere Wasser- und Nährstoffschichten.',
+          '<b>Flachwurzler</b> (z. B. Fichte) breiten sich nah unter der Oberfläche aus und sind bei Sturm anfälliger.'
+        ]
+      }
     ]
   },
   {
     id: 2, type: 'core', title: 'Fichte, Tanne & Bestimmung', img: 'assets/etappe-02.webp',
-    text: 'Die <b>Fichte</b> hat <b>spitze, runde (vierkantige), stechende Nadeln</b>. Die <b>Tanne</b> hat <b>flache, stumpfe, weiche Nadeln</b>. Mit einem Bestimmungsschlüssel ordnet man Nadeln und Blätter Schritt für Schritt bis zur Baumart zu.',
+    text: 'Nadel- und Laubbäume lassen sich über Nadeln, Blätter und Verzweigungen bestimmen. <b>Fichte</b>: spitz, rund/vierkantig, stechend. <b>Tanne</b>: flach, stumpf, weich.',
     mnemonic: 'Die <b>F</b>ichte <b>s</b>ticht! Die <b>T</b>anne ist <b>t</b>oll weich.',
-    checks: ['q1', 'q16']
+    checks: ['q1', 'q16', 'q25', 'q26'],
+    chunks: [
+      {
+        title: 'Umgang mit dem Bestimmungsschlüssel',
+        items: [
+          'Schritt 1: Blätter/Nadeln prüfen – <b>einzeln stehend</b> oder <b>zusammengesetzt / gebüschelt</b>?',
+          'Schritt 2: Form, Rand, Spitze und Stellung (gegenständig/wechselständig) vergleichen.',
+          'Schritt 3: Verzweigung und Früchte/Zapfen zur Absicherung bis zu Art oder Gattung verfolgen.'
+        ]
+      },
+      {
+        title: 'Weitere wichtige Waldbaum-Gruppen',
+        items: [
+          '<b>Nadelbäume:</b> Fichte (hängende Zapfen), Tanne (aufrechte Zapfen), Kiefer (Nadeln paarweise), Lärche (Nadelbaum, wirft im Herbst ab).',
+          '<b>Laubbäume:</b> Rotbuche, Stieleiche, Birke, Ahorn.'
+        ]
+      }
+    ]
   },
   {
     id: 3, type: 'core', title: 'Pilze: Eigenes Reich', img: 'assets/etappe-03.webp',
-    text: 'Pilze besitzen <b>kein Chlorophyll</b> (keine Fotosynthese) und sind näher mit <b>Tieren</b> verwandt als mit Pflanzen. Der eigentliche Pilz ist das unterirdische Pilzgeflecht (<b>Myzel</b>); Hut & Stiel sind nur der <b>Fruchtkörper</b>. Unter dem Hut haben <b>Lamellenpilze</b> dünne Blättchen und <b>Röhrenpilze</b> Poren/Röhrchen.',
+    text: 'Pilze besitzen <b>kein Chlorophyll</b> (keine Fotosynthese) und sind näher mit <b>Tieren</b> verwandt als mit Pflanzen. Der eigentliche Pilz ist das <b>Myzel</b> im Boden; Hut & Stiel sind nur der Fruchtkörper.',
     mnemonic: 'Das Myzel ist der „Baum“ im Boden, der Hut nur der „Apfel“.',
-    checks: ['q2', 'q3', 'q4', 'q18']
+    checks: ['q2', 'q3', 'q4', 'q18', 'q27', 'q28'],
+    chunks: [
+      {
+        title: 'Lamellenpilze vs. Röhrenpilze (mit Beispielen)',
+        items: [
+          '<b>Lamellenpilze</b> (dünne Blättchen unter dem Hut): z. B. <b>Champignon</b>, <b>Fliegenpilz</b>.',
+          '<b>Röhrenpilze</b> (Poren/Schwamm unter dem Hut): z. B. <b>Steinpilz</b>, <b>Maronenröhrling</b>.'
+        ],
+        warn: 'Wichtig: Die Hutunterseite (Lamellen oder Röhren) sagt NICHTS über die Giftigkeit eines Pilzes aus!'
+      },
+      {
+        title: 'Lebensweise im Boden',
+        items: [
+          'Das <b>Myzel</b> versorgt sich über organische Stoffe im Boden oder lebt in Symbiose (Mykorrhiza) mit Baumwurzeln.'
+        ]
+      }
+    ]
   },
   {
     id: 4, type: 'core', title: 'Moose & Farne', img: 'assets/etappe-04.webp',
-    text: 'Beide sind <b>Sporenpflanzen</b> ohne Blüten. <b>Moose</b> haben keine echten Wurzeln, sondern <b>Rhizoide</b>, nehmen Wasser über die ganze Oberfläche auf und bilden dichte <b>Moospolster</b> (Wasserspeicher). <b>Farne</b> haben echte Wurzeln und große Wedel mit Sporenhäufchen auf der Unterseite.',
+    text: 'Beide sind blütenlose <b>Sporenpflanzen</b>. <b>Moose</b> haben keine echten Wurzeln, sondern <b>Rhizoide</b>. <b>Farne</b> besitzen echte Wurzeln und große Wedel mit Sporenhäufchen.',
     mnemonic: '<b>M</b>oos = <b>M</b>inimal (Rhizoide). <b>F</b>arn = <b>F</b>ast normal (Wurzeln & Wedel).',
-    checks: ['q5', 'q8', 'q12', 'q19']
+    checks: ['q5', 'q8', 'q12', 'q19', 'q29', 'q30'],
+    chunks: [
+      {
+        title: 'Ökologische Bedeutung von Moospolstern',
+        items: [
+          'Wirken wie ein Schwamm als <b>Wasserspeicher</b>.',
+          'Sorgen für <b>Erosionsschutz</b> am Waldboden und erhöhen die <b>Luftfeuchtigkeit</b>.'
+        ]
+      },
+      {
+        title: 'Vermehrung bei Moosen & Farnen',
+        items: [
+          '<b>Moose:</b> <b>geschlechtliche</b> und <b>ungeschlechtliche Vermehrung</b> (u. a. über Sporenkapseln und Sprossstücke).',
+          '<b>Farne:</b> typischer <b>eingerollter Jungwedel</b>; Sporenhäufchen (Sori) sitzen auf der Unterseite der Wedel.'
+        ]
+      }
+    ]
   },
   {
     id: 5, type: 'core', title: 'Nahrungskreislauf im Wald', img: 'assets/etappe-05.webp',
-    text: '<b>Produzenten</b> (Pflanzen) stellen durch Fotosynthese Stoffe her. <b>Konsumenten</b> (Tiere) fressen Pflanzen oder andere Tiere. <b>Destruenten / Zersetzer</b> (Würmer, Asseln, Pilze, Bakterien) bauen totes Material zu <b>Humus</b> und <b>Mineralstoffen</b> ab.',
+    text: 'Im Wald kreisen Stoffe: <b>Produzenten</b> (Pflanzen) bauen auf, <b>Konsumenten</b> (Tiere) fressen, <b>Destruenten</b> (Zersetzer) bauen ab.',
     mnemonic: 'Der Pfeil „→“ in einer Nahrungskette bedeutet immer <b>„wird gefressen von“</b>.',
-    checks: ['q6', 'q7', 'q14', 'q15']
+    checks: ['q6', 'q7', 'q14', 'q15', 'q31', 'q32'],
+    chunks: [
+      {
+        title: 'Konsumenten-Typen (Pflanzen-, Fleisch-, Allesfresser)',
+        items: [
+          '<b>Pflanzenfresser:</b> z. B. Reh, Eichhörnchen, Mäuse.',
+          '<b>Fleischfresser:</b> z. B. Uhu, Baummarder, Greifvögel.',
+          '<b>Allesfresser:</b> z. B. Wildschwein, Fuchs, Eichelhäher.'
+        ]
+      },
+      {
+        title: 'Stoffkreislauf: Fallaub → Humus → Mineralstoffe',
+        items: [
+          'Abgestorbenes Laub und Totholz fallen auf den Boden.',
+          'Regenwürmer, Asseln, Pilze und Bakterien zersetzen es zu <b>Humus</b> und <b>Mineralstoffen</b>.',
+          'Baumwurzeln nehmen Mineralstoffe wieder auf → der Kreislauf schließt sich.'
+        ]
+      }
+    ]
   },
   {
     id: 6, type: 'core', title: 'Bedeutung & Waldregeln', img: 'assets/etappe-06.webp',
-    text: 'Der Wald liefert <b>Sauerstoff</b>, speichert <b>Wasser</b> (Schutz vor Hochwasser & Erosion), liefert Holz/Arzneimittel und ist Lebensraum. Regeln: keinen Müll liegen lassen, kein Feuer, leise sein und auf dem Weg bleiben, Tiere und Pflanzen achten.',
+    text: 'Der Wald schützt Klima, Boden und Wasser – und braucht Rücksicht durch klare Verhaltensregeln.',
     mnemonic: '4 Wald-Regeln: <b>M</b>üll, <b>F</b>euer, <b>L</b>eise, <b>T</b>iere.',
-    checks: ['q11']
+    checks: ['q11', 'q33', 'q34'],
+    chunks: [
+      {
+        title: 'Die 3 Funktionen des Waldes',
+        items: [
+          '<b>Nutzfunktion:</b> Holz (Bau, Möbel, Energie) und Arzneimittel/Rohstoffe.',
+          '<b>Schutzfunktion:</b> Sauerstoff, Wasserspeicher, Hochwasser- und Erosionsschutz, Lärm-/Klimaschutz.',
+          '<b>Erholungsfunktion:</b> Wandern, Naturerlebnis, Ruhe.'
+        ]
+      },
+      {
+        title: 'Verhalten im Wald',
+        items: [
+          'Keinen <b>Müll</b> liegen lassen, kein <b>Feuer</b> entfachen.',
+          '<b>Leise</b> sein, auf den Wegen bleiben und Tiere sowie Pflanzen achten.'
+        ]
+      }
+    ]
   },
   {
     id: 7, type: 'extra', title: 'Extra: Jahreszeiten & Frühblüher', img: 'assets/etappe-07.webp',
-    text: 'Frühblüher (Buschwindröschen, Scharbockskraut, Bärlauch) blühen <b>vor</b> dem Laubaustrieb der Rotbuche, solange viel Licht den Boden erreicht. Sie nutzen unterirdische Speicherorgane: <b>Erdspross</b>, <b>Wurzelknolle</b>, <b>Sprossknolle</b> oder <b>Zwiebel</b>.',
+    text: 'Frühblüher nutzen das Licht im Frühjahr vor dem Laubaustrieb der Bäume. Unterirdische Speicherorgane sichern den schnellen Start.',
     mnemonic: 'Frühblüher „frühstücken“ das erste Sonnenlicht im März.',
-    checks: ['q20']
+    checks: ['q20', 'q35', 'q36'],
+    chunks: [
+      {
+        title: 'Speicherorgane & Beispiele',
+        items: [
+          '<b>Erdspross / Wurzelstock:</b> z. B. Buschwindröschen.',
+          '<b>Wurzelknolle / Sprossknolle:</b> z. B. Scharbockskraut.',
+          '<b>Zwiebel:</b> z. B. Bärlauch.'
+        ]
+      },
+      {
+        title: 'Rotbuche im Jahreslauf',
+        items: [
+          '<b>Sonnenblatt:</b> dicker, stärker palisadenartig (oben in der Krone, viel Licht).',
+          '<b>Schattenblatt:</b> dünner, größere Fläche (unten/innen, wenig Licht).',
+          'Im Herbst reifen <b>Bucheckern</b>; im Winter herrscht Vegetationsruhe.'
+        ]
+      }
+    ]
   },
   {
     id: 8, type: 'extra', title: 'Extra: Tiere & Wechselwirkungen', img: 'assets/etappe-08.webp',
-    text: 'Räuber und Beute (z. B. Baummarder & Eichhörnchen oder Buntspecht & Borkenkäfer) regeln ihre Anzahl gegenseitig über <b>Je-desto-Beziehungen</b>.',
+    text: 'Tiere sind an ihre Stockwerke angepasst und stehen in engen Wechselwirkungen – besonders über Räuber-Beute-Beziehungen.',
     mnemonic: 'Je mehr Beute, desto mehr Räuber → dann wieder weniger Beute.',
-    checks: ['q22']
+    checks: ['q22', 'q37', 'q38'],
+    chunks: [
+      {
+        title: 'Begriffe & Tier-Stockwerke',
+        items: [
+          '<b>Lebensraum (Habitat):</b> Ort, an dem ein Lebewesen lebt.',
+          '<b>Lebensgemeinschaft + Lebensraum = Ökosystem.</b>',
+          '<b>Tier-Stockwerke:</b> Boden/Wurzel (Würmer, Mäuse), Kraut/Strauch (Reh, Singvögel), Krone/Luft (Eichhörnchen, Uhu).'
+        ]
+      },
+      {
+        title: 'Angepasstheit von Wald-Tieren',
+        items: [
+          '<b>Uhu:</b> lautloses Gefieder, scharfe Krallen, Nachtsicht.',
+          '<b>Buntspecht:</b> Meißelschnabel, Kletterfüße, Stützschwanz.',
+          '<b>Rotfuchs:</b> feines Gehör, buschiger Schweif, anpassungsfähige Ernährung.'
+        ]
+      }
+    ]
   },
   {
     id: 9, type: 'extra', title: 'Extra: Waldtypen, Forst & Klima', img: 'assets/etappe-09.webp',
-    text: 'Eine <b>100-jährige Buche</b> verdunstet täglich ca. 400 L Wasser und liefert Sauerstoff für etwa 10 Menschen. In einer <b>Fichtenmonokultur</b> richten Borkenkäfer und Stürme viel größere Schäden an als im <b>Mischwald</b>.',
+    text: 'Waldbau entscheidet über Klimaleistung und Stabilität. Mischwälder mit Totholz sind widerstandsfähiger als Monokulturen.',
     mnemonic: '„Mono“ = eins (anfällig). Mischwald = vielfältig & stabil.',
-    checks: ['q21']
+    checks: ['q21', 'q39', 'q40'],
+    chunks: [
+      {
+        title: 'Waldtypen & Sachsen',
+        items: [
+          '<b>Auwald:</b> feuchter Wald an Flussauen (z. B. Leipziger Auwald).',
+          'In <b>Sachsen</b> prägen Mittelgebirgs-Mischwälder und frühere Fichtenforste das Bild.'
+        ]
+      },
+      {
+        title: '100-jährige Buche, Totholz & Holz als Energie',
+        items: [
+          'Eine <b>100-jährige Buche</b> verdunstet täglich ca. 400 L Wasser, bindet <b>CO₂</b> und liefert <b>Sauerstoff</b> für etwa 10 Menschen.',
+          '<b>Totholz</b> ist Lebensraum für Käfer, Pilze und Spechte.',
+          '<b>Holz</b> ist ein nachwachsender, erneuerbarer Energieträger (bei nachhaltiger Forstwirtschaft).'
+        ]
+      }
+    ]
   }
 ];
 
@@ -82,9 +242,27 @@ const QUESTIONS = [
   { id: 'q17', kind: 'match', isCore: true, q: 'Ordne die Pflanzen ihrem Stockwerk zu!', pairs: [['Rotbuche / Stieleiche', 'Baumschicht'], ['Holunder / Haselnuss', 'Strauchschicht'], ['Waldsauerklee / Farn', 'Krautschicht'], ['Goldenes Frauenhaarmoos', 'Moosschicht']], exp: 'Jedes Stockwerk hat typische Pflanzen.' },
   { id: 'q18', kind: 'cloze', isCore: true, q: 'Vervollständige den Merksatz über Pilze:', template: 'Der eigentliche Pilz heißt ___ . Was wir sehen, ist der ___ .', blanks: ['Myzel', 'Fruchtkörper'], choices: ['Myzel', 'Fruchtkörper', 'Chlorophyll', 'Rhizoid'], exp: 'Myzel im Boden, Fruchtkörper über der Erde.' },
   { id: 'q19', kind: 'cloze', isCore: true, q: 'Vervollständige den Satz über Moose:', template: 'Moose haben keine echten Wurzeln, sondern ___ . Sie wirken als ___ .', blanks: ['Rhizoide', 'Wasserspeicher'], choices: ['Rhizoide', 'Wasserspeicher', 'Blüten', 'Röhren'], exp: 'Rhizoide verankern, Moospolster speichern Wasser.' },
+  { id: 'q23', kind: 'mc', isCore: true, q: 'Welche Teile gehören zu einem Laubbaum?', options: ['Krone, Frucht, Blatt, Ast, Stamm, Wurzeln', 'Zapfen, Nadeln, Fruchtkörper, Myzel', 'Nur Stamm und Rhizoiden', 'Krone, Blütenblätter, Stempel'], correct: 0, exp: 'Laubbäume haben Blätter und Früchte statt Zapfen.' },
+  { id: 'q24', kind: 'mc', isCore: true, q: 'Was gilt für Flachwurzler im Vergleich zu Tiefwurzlern?', options: ['Sie wurzeln flacher und sind bei Sturm oft anfälliger.', 'Sie haben keine Wurzeln.', 'Sie wachsen nur in der Wüste.', 'Sie bilden keine Blätter.'], correct: 0, exp: 'Flachwurzler (wie die Fichte) breiten sich nah unter der Oberfläche aus.' },
+  { id: 'q25', kind: 'mc', isCore: true, q: 'Was ist der erste Schritt beim Bestimmen mit einem Bestimmungsschlüssel?', options: ['Merkmale wie Nadeln/Blätter (einzeln vs. zusammengesetzt) prüfen', 'Direkt die Giftigkeit probieren', 'Die Baumhöhe schätzen', 'Den Stamm absägen'], correct: 0, exp: 'Bestimmungsschlüssel arbeiten schrittweise über klare Merkmale.' },
+  { id: 'q26', kind: 'mc', isCore: true, q: 'Welcher Baum ist ein Nadelbaum, wirft im Herbst aber seine Nadeln ab?', options: ['Lärche', 'Fichte', 'Tanne', 'Rotbuche'], correct: 0, exp: 'Die Lärche ist ein Nadelbaum mit Sommergrün.' },
+  { id: 'q27', kind: 'mc', isCore: true, q: 'Sagt die Hutunterseite (Lamellen vs. Röhren) etwas über die Giftigkeit aus?', options: ['Nein, darüber sagt sie nichts aus.', 'Ja, Röhrenpilze sind immer giftig.', 'Ja, Lamellenpilze sind immer essbar.', 'Nur im Sommer.'], correct: 0, exp: 'Es gibt giftige und essbare Arten bei beiden Gruppen (z. B. Fliegenpilz = Lamellen).' },
+  { id: 'q28', kind: 'mc', isCore: true, q: 'Welches Beispiel gehört zu den Lamellenpilzen?', options: ['Champignon', 'Steinpilz', 'Maronenröhrling', 'Wurmfarn'], correct: 0, exp: 'Champignon und Fliegenpilz sind Lamellenpilze; Steinpilz und Marone sind Röhrenpilze.' },
+  { id: 'q29', kind: 'mc', isCore: true, q: 'Welche zusätzliche Aufgabe haben Moospolster im Wald?', options: ['Erosionsschutz und Erhöhung der Luftfeuchtigkeit', 'Fotosynthese in den Baumkronen', 'Bestäubung durch Bienen', 'Holzbildung im Stamm'], correct: 0, exp: 'Moospolster schützen den Boden vor Abschwemmung und speichern Feuchtigkeit.' },
+  { id: 'q30', kind: 'mc', isCore: true, q: 'Wie vermehren sich Moose?', options: ['Geschlechtlich und ungeschlechtlich', 'Nur durch Samen in Früchten', 'Gar nicht', 'Nur über Blüten'], correct: 0, exp: 'Moose nutzen geschlechtliche und ungeschlechtliche Vermehrung.' },
+  { id: 'q31', kind: 'mc', isCore: true, q: 'Welches Tier ist ein typischer Allesfresser im Wald?', options: ['Wildschwein', 'Reh', 'Uhu', 'Goldenes Frauenhaarmoos'], correct: 0, exp: 'Wildschweine (und z. B. Füchse) fressen pflanzliche und tierische Kost.' },
+  { id: 'q32', kind: 'mc', isCore: true, q: 'Wie lautet der Kreislauf der Zersetzung im Boden?', options: ['Fallaub → Humus → Mineralstoffe → Wurzeln', 'Mineralstoffe → Fallaub → Sonne', 'Wurzeln → Zapfen → Rauch', 'Humus → Stein → Wasser'], correct: 0, exp: 'Destruenten bauen Fallaub zu Humus und Mineralstoffen ab.' },
+  { id: 'q33', kind: 'mc', isCore: true, q: 'Zu welcher Waldfunktion gehört die Holz- und Arzneimittelgewinnung?', options: ['Nutzfunktion', 'Erholungsfunktion', 'Nur Lärmschutz', 'Keine Funktion'], correct: 0, exp: 'Man unterscheidet Nutz-, Schutz- und Erholungsfunktion.' },
+  { id: 'q34', kind: 'mc', isCore: true, q: 'Welche 4 Regeln helfen beim Schutz des Waldes?', options: ['Kein Müll, kein Feuer, leise sein, Tiere/Pflanzen achten', 'Lagerfeuer, Müll vergraben, laut rufen, Äste brechen', 'Nur nachts wandern', 'Pilze zertreten'], correct: 0, exp: 'Müll, Feuer, Leise, Tiere sind die Grundregeln.' },
   { id: 'q20', kind: 'mc', isCore: false, q: '[EXTRA] Warum blühen Frühblüher schon im März?', options: ['Die Laubbäume sind noch kahl, viel Licht erreicht den Boden.', 'Weil sie keinen Regen mögen.', 'Weil es im März am heißesten ist.', 'Weil sie kein Chlorophyll haben.'], correct: 0, exp: 'Sie nutzen das Licht vor dem Laubaustrieb der Rotbuche.' },
+  { id: 'q35', kind: 'mc', isCore: false, q: '[EXTRA] Welches Speicherorgan besitzt der Bärlauch?', options: ['Zwiebel', 'Zapfen', 'Kaktusstachel', 'Luftwurzel'], correct: 0, exp: 'Bärlauch überwintert mit einer Zwiebel.' },
+  { id: 'q36', kind: 'mc', isCore: false, q: '[EXTRA] Was unterscheidet Sonnenblätter von Schattenblättern bei der Rotbuche?', options: ['Sonnenblätter sind dicker, Schattenblätter dünner und flächiger.', 'Schattenblätter sind immer braun.', 'Sonnenblätter haben keine Zellen.', 'Es gibt keinen Unterschied.'], correct: 0, exp: 'Licht steuert den Blattbau der Rotbuche.' },
+  { id: 'q22', kind: 'mc', isCore: false, q: '[EXTRA] Was passiert, wenn es viele Eichhörnchen gibt?', options: ['Es gibt bald mehr Baummarder (mehr Nahrung).', 'Die Baummarder verschwinden sofort.', 'Die Bäume wachsen doppelt so hoch.', 'Es gibt keine Jahreszeiten mehr.'], correct: 0, exp: 'Je mehr Beute, desto mehr Räuber.' },
+  { id: 'q37', kind: 'mc', isCore: false, q: '[EXTRA] Was bildet zusammen mit dem Lebensraum ein Ökosystem?', options: ['Die Lebensgemeinschaft', 'Nur die Baumkronen', 'Nur der Waldboden', 'Die Waldwege'], correct: 0, exp: 'Lebensraum + Lebensgemeinschaft = Ökosystem.' },
+  { id: 'q38', kind: 'mc', isCore: false, q: '[EXTRA] Welche Anpassung hilft dem Buntspecht am Stamm?', options: ['Meißelschnabel, Kletterfüße und Stützschwanz', 'Schwimmhäute und Kiemen', 'Flossen und Panzer', 'Rüssel'], correct: 0, exp: 'So kann er Rinde bearbeiten und senkrecht Halt finden.' },
   { id: 'q21', kind: 'mc', isCore: false, q: '[EXTRA] Warum sind Fichtenmonokulturen anfälliger für Borkenkäfer?', options: ['Geringe Artenvielfalt und kaum Fressfeinde (Spechte).', 'Zu viele Blüten.', 'Zu viele Laubblätter.', 'Zu nasser Boden.'], correct: 0, exp: 'Mischwälder sind deutlich stabiler als Monokulturen.' },
-  { id: 'q22', kind: 'mc', isCore: false, q: '[EXTRA] Was passiert, wenn es viele Eichhörnchen gibt?', options: ['Es gibt bald mehr Baummarder (mehr Nahrung).', 'Die Baummarder verschwinden sofort.', 'Die Bäume wachsen doppelt so hoch.', 'Es gibt keine Jahreszeiten mehr.'], correct: 0, exp: 'Je mehr Beute, desto mehr Räuber.' }
+  { id: 'q39', kind: 'mc', isCore: false, q: '[EXTRA] Was ist ein typischer Waldtyp in Flussauen (z. B. in Sachsen)?', options: ['Auwald', 'Regenwald', 'Mangrovenwald', 'Steppe'], correct: 0, exp: 'Auwälder liegen im Einflussbereich von Flüssen.' },
+  { id: 'q40', kind: 'mc', isCore: false, q: '[EXTRA] Welche Rolle spielt Totholz im Wald?', options: ['Lebensraum für Käfer, Pilze und Spechte', 'Es ist wertlos und muss komplett entfernt werden', 'Es verhindert jedes Pflanzenwachstum', 'Es löst sich sofort in Luft auf'], correct: 0, exp: 'Totholz fördert Artenvielfalt und Nährstoffkreislauf.' }
 ];
 
 // ===================== STATE =====================
@@ -196,7 +374,7 @@ function renderPath() {
   document.getElementById('app').innerHTML = `
     <div class="card">
       <h2 style="margin:0 0 4px;">🗺️ Dein Lernpfad</h2>
-      <p style="margin:0;font-size:0.9rem;color:var(--muted);">Etappe antippen → Kurz-Lektion → Mini-Check.</p>
+      <p style="margin:0;font-size:0.9rem;color:var(--muted);">Etappe antippen → Kurz-Lektion, Klappkarten &amp; Mini-Check.</p>
       <div class="progress-wrap"><div class="progress-bar" style="width:${pct}%"></div></div>
     </div>
     ${STAGES.map(s => {
@@ -240,6 +418,32 @@ function openStage(id) {
       </div>
     `;
 
+  const chunksHtml = Array.isArray(s.chunks) && s.chunks.length
+    ? `
+      <div class="chunks-wrap">
+        <div class="chunks-heading">📚 Wissen-Häppchen (zum Aufklappen)</div>
+        ${s.chunks.map((c, idx) => `
+          <div class="accordion" id="acc-${idx}">
+            <button type="button" class="accordion-btn" onclick="toggleAccordion(${idx})">
+              <span>${c.title}</span>
+              <span class="chev">▸</span>
+            </button>
+            <div class="accordion-panel">
+              <ul>${c.items.map(it => `<li>${it}</li>`).join('')}</ul>
+              ${c.warn ? `<div class="warn-note">⚠️ ${c.warn}</div>` : ''}
+            </div>
+          </div>
+        `).join('')}
+      </div>
+    `
+    : '';
+
+  const speakPayload = [
+    s.title,
+    s.text,
+    ...(s.chunks || []).map(c => c.title + '. ' + c.items.join(' '))
+  ].join('. ').replace(/'/g, '');
+
   document.getElementById('app').innerHTML = `
     <div class="card">
       <button class="btn btn-outline btn-sm" style="margin-bottom:10px;" onclick="renderPath()">← Zurück zum Pfad</button>
@@ -248,14 +452,20 @@ function openStage(id) {
           <span class="badge ${s.type==='core'?'badge-core':'badge-extra'}">${s.type==='core'?'Kernstoff':'Extra-Lernstoff'}</span>
           <h2 style="margin:6px 0;">Etappe ${s.id}: ${s.title}</h2>
         </div>
-        <button class="btn btn-secondary btn-sm" onclick="speakDE('${s.title}. ' + STAGES.find(x=>x.id===${s.id}).text)">🔊</button>
+        <button class="btn btn-secondary btn-sm" onclick="speakDE('${speakPayload}')">🔊</button>
       </div>
       <div class="media-box">${mediaHtml}</div>
-      <p style="font-size:0.98rem;">${s.text}</p>
+      <p style="font-size:0.98rem;margin:0;">${s.text}</p>
+      ${chunksHtml}
       <div class="mnemonic">💡 ${s.mnemonic}</div>
       <button class="btn btn-primary" style="margin-top:16px;" onclick="startStageCheck(${s.id})">Verstanden → Mini-Check starten</button>
     </div>
   `;
+}
+
+function toggleAccordion(idx) {
+  const el = document.getElementById('acc-' + idx);
+  if (el) el.classList.toggle('open');
 }
 
 function selectPin(stageId, pinId) {

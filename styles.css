@@ -208,13 +208,90 @@ main { max-width: 720px; margin: 0 auto; padding: 16px; }
 .pin-info-title { font-weight: 800; color: var(--primary); font-size: 1rem; }
 .pin-hint { font-size: 0.84rem; color: var(--muted); margin-top: 6px; }
 
+/* Aufklappbare Wissens-Häppchen (Akkordeons) */
+.chunks-wrap {
+  margin-top: 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.chunks-heading {
+  font-size: 0.9rem;
+  font-weight: 800;
+  color: var(--primary);
+  margin: 0 0 2px;
+}
+.accordion {
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  background: #f8fafc;
+  overflow: hidden;
+}
+.accordion-btn {
+  width: 100%;
+  background: transparent;
+  border: none;
+  padding: 12px 14px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  font-size: 0.94rem;
+  font-weight: 700;
+  color: var(--text);
+  cursor: pointer;
+  text-align: left;
+}
+.accordion-btn span.chev {
+  font-size: 0.85rem;
+  color: var(--primary);
+  transition: transform 0.2s ease;
+}
+.accordion.open .accordion-btn {
+  background: var(--primary-soft);
+  color: var(--primary);
+}
+.accordion.open .accordion-btn span.chev {
+  transform: rotate(90deg);
+}
+.accordion-panel {
+  display: none;
+  padding: 12px 14px;
+  background: #fff;
+  border-top: 1px solid var(--border);
+  font-size: 0.92rem;
+}
+.accordion.open .accordion-panel {
+  display: block;
+}
+.accordion-panel ul {
+  margin: 0;
+  padding-left: 18px;
+}
+.accordion-panel li {
+  margin-bottom: 5px;
+}
+.accordion-panel li:last-child {
+  margin-bottom: 0;
+}
+.warn-note {
+  background: var(--danger-soft);
+  border-left: 4px solid var(--danger);
+  color: #9f1239;
+  padding: 8px 12px;
+  border-radius: 8px;
+  font-size: 0.88rem;
+  font-weight: 600;
+  margin-top: 8px;
+}
+
 .mnemonic {
   background: var(--accent-soft);
   border-left: 4px solid var(--accent);
   padding: 10px 12px;
   border-radius: 8px;
   font-size: 0.9rem;
-  margin-top: 10px;
+  margin-top: 12px;
 }
 .option-btn {
   width: 100%;
