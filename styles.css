@@ -411,3 +411,43 @@ input[type="text"] { width: 100%; padding: 12px 14px; border-radius: 12px; borde
   body { padding-bottom: 0; background: #fff; }
   .card { box-shadow: none; border: none; }
 }
+
+
+/* Etappen-Switcher Tabs */
+.stage-top-bar {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-bottom: 10px;
+}
+.stage-tabs-wrap {
+  display: flex;
+  gap: 6px;
+  overflow-x: auto;
+  padding-bottom: 4px;
+  scrollbar-width: thin;
+  -webkit-overflow-scrolling: touch;
+}
+.stage-tab {
+  flex: 0 0 auto;
+  padding: 7px 11px;
+  border-radius: 999px;
+  border: 1.5px solid var(--border);
+  background: #f8fafc;
+  color: var(--muted);
+  font-size: 0.8rem;
+  font-weight: 800;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: all 0.14s ease;
+}
+.stage-tab.active {
+  background: var(--primary);
+  border-color: var(--primary);
+  color: #fff;
+}
+.stage-tab.done:not(.active) {
+  border-color: var(--success);
+  color: #065f46;
+  background: var(--success-soft);
+}

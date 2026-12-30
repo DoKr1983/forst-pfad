@@ -444,9 +444,23 @@ function openStage(id) {
     ...(s.chunks || []).map(c => c.title + '. ' + c.items.join(' '))
   ].join('. ').replace(/'/g, '');
 
+  const stageTabsHtml = STAGES.map(st => {
+    const isActive = st.id === id;
+    const isDone = state.completedStages.includes(st.id);
+    const shortTitle = st.title.replace(/^Extra:\s*/i, '').split('&')[0].trim();
+    return `<button type="button" class="stage-tab ${isActive ? 'active' : ''} ${isDone ? 'done' : ''}" onclick="openStage(${st.id})" title="Etappe ${st.id}: ${st.title}">${isDone && !isActive ? '✓ ' : ''}${st.id}. ${shortTitle}</button>`;
+  }).join('');
+
   document.getElementById('app').innerHTML = `
     <div class="card">
-      <button class="btn btn-outline btn-sm" style="margin-bottom:10px;" onclick="renderPath()">← Zurück zum Pfad</button>
+      <div class="stage-top-bar">
+        <div>
+          <button class="btn btn-outline btn-sm" onclick="renderPath()">← Zurück zum Pfad</button>
+        </div>
+        <div class="stage-tabs-wrap" role="tablist" aria-label="Etappen wechseln">
+          ${stageTabsHtml}
+        </div>
+      </div>
       <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:8px;">
         <div>
           <span class="badge ${s.type==='core'?'badge-core':'badge-extra'}">${s.type==='core'?'Kernstoff':'Extra-Lernstoff'}</span>
@@ -461,6 +475,8 @@ function openStage(id) {
       <button class="btn btn-primary" style="margin-top:16px;" onclick="startStageCheck(${s.id})">Verstanden → Mini-Check starten</button>
     </div>
   `;
+  const activeTab = document.querySelector('.stage-tab.active');
+  if (activeTab) activeTab.scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' });
 }
 
 function toggleAccordion(idx) {
