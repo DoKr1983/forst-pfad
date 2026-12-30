@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>Forst-Pfad – Biologie Wald (6. Klasse Gymnasium Sachsen)</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+<header>
+  <div class="header-top">
+    <div class="brand">🌲 Forst-Pfad</div>
+    <div class="stats-row">
+      <div class="pill" title="Tages-Streak">🔥 <span id="stat-streak">1</span></div>
+      <div class="pill" title="Münzen">🪙 <span id="stat-coins">0</span></div>
+      <div class="pill" title="Punkte">⭐ <span id="stat-points">0</span></div>
+    </div>
+  </div>
+</header>
+
+<main id="app"></main>
+
+<nav class="tab-bar">
+  <button class="tab-btn active" data-tab="home" onclick="navigate('home')">
+    <span class="ico">🏠</span>Start
+  </button>
+  <button class="tab-btn" data-tab="path" onclick="navigate('path')">
+    <span class="ico">🗺️</span>Lernpfad
+  </button>
+  <button class="tab-btn" data-tab="train" onclick="navigate('train')">
+    <span class="ico">🎯</span>Training
+  </button>
+  <button class="tab-btn" data-tab="exam" onclick="navigate('exam')">
+    <span class="ico">📝</span>LK-Test
+  </button>
+  <button class="tab-btn" data-tab="game" onclick="navigate('game')">
+    <span class="ico">🏁</span>Sprint
+  </button>
+</nav>
+
+<script src="app.js"></script>
+</body>
+</html>
