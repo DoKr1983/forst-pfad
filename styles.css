@@ -808,3 +808,69 @@ header {
   grid-template-columns: 1.4fr 1fr;
   gap: 10px;
 }
+
+
+/* === UX-Feinschliff (Startseite, Rhythmus, Lern-Flow) === */
+body {
+  padding-bottom: 98px;
+}
+.hero-speech-strip {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  background: #faf8f4;
+  border: 1.5px solid var(--border);
+  border-radius: 14px;
+  padding: 10px 13px;
+  margin-bottom: 12px;
+  font-size: 0.92rem;
+}
+.hero-speech-strip b {
+  color: var(--primary);
+}
+.tour-link-btn {
+  flex-shrink: 0;
+  background: var(--primary-soft);
+  color: var(--primary);
+  border: 1px solid #bfd7cb;
+  border-radius: 999px;
+  padding: 5px 11px;
+  font-size: 0.78rem;
+  font-weight: 800;
+  cursor: pointer;
+  white-space: nowrap;
+}
+.tour-link-btn:hover {
+  background: #d8e8df;
+}
+.stand-meta {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  font-size: 0.86rem;
+  color: var(--muted);
+  margin-bottom: 12px;
+}
+.boost-badge {
+  background: var(--accent-soft);
+  color: #92400e;
+  border: 1px solid #fcd34d;
+  padding: 3px 9px;
+  border-radius: 999px;
+  font-weight: 800;
+  font-size: 0.78rem;
+}
+.retry-pill {
+  display: inline-block;
+  background: var(--accent-soft);
+  color: #92400e;
+  border: 1px solid #fcd34d;
+  border-radius: 999px;
+  padding: 2px 9px;
+  font-size: 0.75rem;
+  font-weight: 800;
+  margin-bottom: 6px;
+}

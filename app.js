@@ -336,6 +336,7 @@ function calcSaxonGrade(pct) {
 
 // ===================== NAVIGATION =====================
 let session = null;
+let retryCounts = {};
 let discoveredPins = {};
 
 function navigate(tab) {
@@ -361,13 +362,25 @@ function toggleTour(step) {
   renderHome();
 }
 
+function getNextStage() {
+  return STAGES.find(s => !state.completedStages.includes(s.id)) || STAGES[0];
+}
+
 function renderHome() {
   const coreDone = STAGES.filter(s => s.type === 'core' && state.completedStages.includes(s.id)).length;
   const totalPct = Math.round((state.completedStages.length / STAGES.length) * 100);
+  const nextStage = getNextStage();
+  const hasProgress = state.completedStages.length > 0;
+  const primaryLabel = hasProgress
+    ? `▶ Weiter: Etappe ${nextStage.id} (${coreDone}/6 Kern)`
+    : `🗺️ Lernpfad starten (0/6 Kern-Etappen)`;
+  const primaryAction = hasProgress ? `openStage(${nextStage.id})` : `navigate('path')`;
+  const boostCount = Math.floor(state.coins / 5);
+
   const tourHtml = tourStep >= 0 && TOUR_STEPS[tourStep] ? `
     <div class="tour-box">
       <div class="eichi-row" style="margin-bottom:8px;">
-        <img src="${TOUR_STEPS[tourStep].img}" alt="Eichi" class="eichi-avatar" style="width:60px;height:60px;">
+        <img src="${TOUR_STEPS[tourStep].img}" alt="Eichi" class="eichi-avatar" style="width:54px;height:54px;">
         <div>
           <div style="font-weight:800;color:var(--primary);">${TOUR_STEPS[tourStep].title}</div>
           <div style="font-size:0.88rem;color:var(--text);">${TOUR_STEPS[tourStep].text}</div>
@@ -388,19 +401,17 @@ function renderHome() {
         <img src="assets/welcome-hero.webp" alt="Willkommen auf dem Forst-Pfad" onerror="this.style.display='none';">
       </div>
       <div class="hero-body">
-        <div class="eichi-row">
-          <img src="assets/eichi-tipp.webp" alt="Eichi der Wald-Ranger" class="eichi-avatar" onerror="this.style.display='none';">
-          <div class="eichi-bubble">
-            <b>Eichi sagt:</b> „Hallo <b>${state.userName}</b>! Bereit für den Wald? Ich begleite dich durch alle 9 Etappen.“
-          </div>
+        <div class="hero-speech-strip">
+          <div><b>Eichi:</b> „Hallo <b>${state.userName}</b>! Ich begleite dich durch alle 9 Etappen.“</div>
+          <button type="button" class="tour-link-btn" onclick="toggleTour(${tourStep >= 0 ? -1 : 0})">${tourStep >= 0 ? 'Schließen' : '📖 Tour'}</button>
         </div>
         ${tourHtml}
-        <button class="btn btn-primary" onclick="navigate('path')">🗺️ Lernpfad öffnen (${coreDone}/6 Kern-Etappen)</button>
+        <button class="btn btn-primary" onclick="${primaryAction}">${primaryLabel}</button>
         <div class="grid-2" style="margin-top:10px;">
           <button class="btn btn-secondary" onclick="navigate('train')">🎯 Training</button>
           <button class="btn btn-accent" onclick="navigate('exam')">📝 LK-Test</button>
         </div>
-        ${tourStep < 0 ? `<button class="btn btn-outline btn-sm" style="width:100%;margin-top:10px;" onclick="toggleTour(0)">📖 Kurze App-Tour mit Eichi zeigen</button>` : ''}
+        ${hasProgress ? `<button class="btn btn-outline btn-sm" style="width:100%;margin-top:10px;" onclick="navigate('path')">Alle 9 Etappen anzeigen</button>` : ''}
       </div>
     </div>
     <div class="card">
@@ -409,10 +420,11 @@ function renderHome() {
         <span style="font-size:0.85rem;font-weight:800;color:var(--primary);">${totalPct}% geschafft</span>
       </div>
       <div class="progress-wrap" style="margin:8px 0 10px;"><div class="progress-bar" style="width:${totalPct}%"></div></div>
-      <p style="margin:0 0 12px;font-size:0.9rem;color:var(--muted);">
-        Streak: <b>${state.streak} Tag(e)</b> • Münzen: <b>${state.coins} 🪙</b> • Highscore: <b>${state.highScore} ⭐</b>
-      </p>
-      <label style="font-size:0.8rem;font-weight:700;color:var(--muted);display:block;margin-bottom:4px;">Wer lernt heute? (Name für Urkunde):</label>
+      <div class="stand-meta">
+        <span>Highscore: <b>${state.highScore} ⭐</b> • Etappen: <b>${state.completedStages.length}/${STAGES.length}</b></span>
+        <span class="boost-badge">⚡ Reicht für ${boostCount}× Boost</span>
+      </div>
+      <label style="font-size:0.8rem;font-weight:700;color:var(--muted);display:block;margin-bottom:4px;">Name für die Urkunde:</label>
       <div style="display:flex;gap:8px;">
         <input type="text" id="name-input" value="${state.userName}">
         <button class="btn btn-outline btn-sm" onclick="updateName()">OK</button>
@@ -588,6 +600,7 @@ function selectPin(stageId, pinId) {
 function startStageCheck(stageId) {
   const s = STAGES.find(x => x.id === stageId);
   const qList = s.checks.map(id => QUESTIONS.find(q => q.id === id)).filter(Boolean);
+  retryCounts = {};
   session = { mode: 'stage', stageId, queue: qList, index: 0, score: 0, totalOriginal: qList.length, answered: false, mistakes: [], currentData: null };
   renderQuestion();
 }
@@ -595,6 +608,7 @@ function startStageCheck(stageId) {
 // ===================== TRAINING & EXAM =====================
 function startTraining() {
   const qList = shuffle(QUESTIONS.filter(q => q.isCore)).slice(0, 12);
+  retryCounts = {};
   session = { mode: 'train', queue: qList, index: 0, score: 0, totalOriginal: qList.length, answered: false, mistakes: [], currentData: null };
   renderQuestion();
 }
@@ -603,6 +617,7 @@ function startExam() {
   const core = shuffle(QUESTIONS.filter(q => q.isCore));
   const extra = shuffle(QUESTIONS.filter(q => !q.isCore));
   const qList = shuffle([...core.slice(0, 15), ...extra.slice(0, 3)]);
+  retryCounts = {};
   session = { mode: 'exam', queue: qList, index: 0, score: 0, totalOriginal: qList.length, answered: false, mistakes: [], currentData: null };
   renderQuestion();
 }
@@ -652,7 +667,7 @@ function renderQuestion() {
         <span>${label}</span><span>${session.index + 1} / ${session.queue.length}</span>
       </div>
       <div class="progress-wrap"><div class="progress-bar" style="width:${pct}%"></div></div>
-      <h3 style="margin:8px 0 12px;">${q.q}</h3>
+      ${(retryCounts[q.id] || 0) > 0 ? `<div class="retry-pill">🔁 Wiederholung (${retryCounts[q.id]}. Versuch)</div>` : ''}<h3 style="margin:4px 0 12px;">${q.q}</h3>
       ${bodyHtml}
       <div id="q-feedback"></div>
       <button id="btn-next" class="btn btn-primary hidden" style="margin-top:12px;" onclick="nextQuestion()">Weiter →</button>
@@ -721,7 +736,7 @@ function finishQuestion(ok) {
   if (ok) { session.score++; state.coins += 5; state.points += 10; if (state.points > state.highScore) state.highScore = state.points; saveState(); }
   else {
     session.mistakes.push(q);
-    if (session.mode === 'train') session.queue.splice(Math.min(session.index + 3, session.queue.length), 0, q);
+    if (session.mode === 'train') { retryCounts[q.id] = (retryCounts[q.id] || 0) + 1; session.queue.splice(Math.min(session.index + 3, session.queue.length), 0, q); }
   }
   if (session.mode !== 'exam') {
     document.getElementById('q-feedback').innerHTML = `<div class="feedback ${ok ? 'ok' : 'err'}">${ok ? '✅ Richtig! +5 Münzen' : '❌ Nicht ganz'}<br><span style="font-weight:400;">${q.exp}</span></div>`;
@@ -741,7 +756,7 @@ function renderSessionEnd() {
       <div class="card" style="text-align:center;">
         <img src="assets/eichi-erfolg.webp" alt="Eichi feiert" class="eichi-success-img" onerror="this.style.display='none';">
         <h2>Etappe ${session.stageId} abgeschlossen!</h2>
-        <p style="color:var(--muted);">Super, ${state.userName}! +15 Bonus-Münzen.</p>
+        <p style="color:var(--muted);">Super, ${state.userName}! +15 Bonus-Münzen • <span class="boost-badge">⚡ ${Math.floor(state.coins / 5)}× Sprint-Boost bereit</span></p>
         <button class="btn btn-primary" onclick="renderPath()">Zurück zum Lernpfad</button>
       </div>`;
     return;
@@ -812,7 +827,7 @@ function renderGame() {
         <h2 style="margin:0;">🏁 Wald-Sprint</h2>
         <div class="sprint-hud">
           <span class="hud-chip" id="hud-dist">0%</span>
-          <span class="hud-chip gold" id="hud-cleared">0 Sprünge</span>
+          <span class="hud-chip gold" id="hud-cleared">0 Sprünge</span><span class="hud-chip" id="hud-boosts">${Math.floor(state.coins / 5)}× Boost</span>
         </div>
       </div>
       <div class="eichi-row" style="margin:10px 0 6px;">
