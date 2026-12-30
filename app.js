@@ -398,7 +398,7 @@ function renderHome() {
   document.getElementById('app').innerHTML = `
     <div class="card hero-card">
       <div class="hero-img-wrap">
-        <img src="assets/welcome-hero.webp" alt="Willkommen auf dem Forst-Pfad" onerror="this.style.display='none';">
+        <img src="assets/welcome-hero-night.webp" alt="Willkommen auf dem Forst-Pfad" onerror="this.style.display='none';">
       </div>
       <div class="hero-body">
         <div class="hero-speech-strip">
