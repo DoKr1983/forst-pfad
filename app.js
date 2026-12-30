@@ -773,50 +773,283 @@ function renderSessionEnd() {
   }
 }
 
-// ===================== MINI-SPIEL =====================
-let raceTimer = null, racePos = { p: 2, b1: 2, b2: 2 }, racing = false;
+// ===================== MINI-SPIEL (IDEE B: HINDERNIS-KLICKS) =====================
+const OBSTACLES = [
+  { kind: 'log', icon: '🪵', label: 'Baum' },
+  { kind: 'puddle', icon: '💧', label: 'Pfütze' },
+  { kind: 'thorns', icon: '🌿', label: 'Dornen' }
+];
+
+let raceLoop = null;
+let raceState = {
+  running: false,
+  progress: 0,
+  speed: 0.95,
+  boostUntil: 0,
+  stumbleUntil: 0,
+  jumpUntil: 0,
+  cleared: 0,
+  hits: 0,
+  spawnCooldown: 30,
+  obstacles: [],
+  nextId: 1,
+  lastTick: 0
+};
+
+function cleanupGame() {
+  if (raceLoop) {
+    clearInterval(raceLoop);
+    raceLoop = null;
+  }
+  raceState.running = false;
+}
+
 function renderGame() {
-  if (raceTimer) clearInterval(raceTimer);
-  racing = false;
+  cleanupGame();
   document.getElementById('app').innerHTML = `
     <div class="card">
-      <h2 style="margin:0 0 6px;">🏁 Wald-Sprint</h2>
-      <p style="color:var(--muted);font-size:0.92rem;">Nutze <b>5 Münzen</b> für den Eichhörnchen-Turbo!</p>
-      <div class="track">
-        <div class="finish-line"></div>
-        <div class="lane"><div class="racer" id="rp">🐿️</div></div>
-        <div class="lane"><div class="racer" id="rb1">🦊</div></div>
-        <div class="lane"><div class="racer" id="rb2">🦡</div></div>
+      <div class="sprint-header">
+        <h2 style="margin:0;">🏁 Wald-Sprint</h2>
+        <div class="sprint-hud">
+          <span class="hud-chip" id="hud-dist">0%</span>
+          <span class="hud-chip gold" id="hud-cleared">0 Sprünge</span>
+        </div>
       </div>
-      <div id="rs" style="text-align:center;font-weight:800;margin:8px 0;color:var(--primary);">Bereit!</div>
-      <div class="grid-2">
-        <button class="btn btn-primary" id="bsr" onclick="startRace()">Start!</button>
-        <button class="btn btn-accent" id="bbo" onclick="boostRace()" disabled>⚡ Boost (5 🪙)</button>
+      <div class="eichi-row" style="margin:10px 0 6px;">
+        <img src="assets/eichi-warnung.webp" alt="Eichi warnt vor Hindernissen" class="eichi-avatar" style="width:54px;height:54px;" onerror="this.style.display='none';">
+        <div class="eichi-bubble" style="font-size:0.86rem;">
+          <b>Reaktions-Check:</b> Tippe schnell auf <b>Baum 🪵</b>, <b>Pfütze 💧</b> oder <b>Dornen 🌿</b> (oder direkt auf die Strecke), um zu springen!
+        </div>
       </div>
-    </div>`;
+
+      <div class="sprint-track" id="sprint-track" onclick="handleTrackTap(event)">
+        <div class="sprint-finish"></div>
+        <img src="assets/eichi-tipp.webp" alt="Eichi läuft" id="sprint-runner" class="sprint-runner" onerror="this.style.display='none';">
+        <div id="sprint-obstacles"></div>
+        <div class="sprint-progress-bar">
+          <div class="sprint-progress-fill" id="sprint-progress-fill"></div>
+        </div>
+      </div>
+
+      <div class="sprint-status" id="sprint-status">Bereit für den Lauf ins Ziel!</div>
+
+      <div class="sprint-controls">
+        <button type="button" class="btn btn-primary" id="btn-race-start" onclick="startRace()">▶ Lauf starten</button>
+        <button type="button" class="btn btn-accent" id="btn-race-boost" onclick="boostRace()" disabled>⚡ Münz-Boost (5 🪙)</button>
+      </div>
+    </div>
+  `;
+  updateRaceButtons();
 }
+
+function updateRaceButtons() {
+  const startBtn = document.getElementById('btn-race-start');
+  const boostBtn = document.getElementById('btn-race-boost');
+  if (!startBtn || !boostBtn) return;
+  startBtn.disabled = raceState.running;
+  startBtn.textContent = raceState.running ? '🏃 Läuft...' : '▶ Lauf starten';
+  boostBtn.disabled = !raceState.running || state.coins < 5;
+}
+
 function startRace() {
-  racing = true; racePos = { p: 2, b1: 2, b2: 2 };
-  document.getElementById('bsr').disabled = true; document.getElementById('bbo').disabled = false;
-  raceTimer = setInterval(() => {
-    racePos.p += 2 + Math.random()*2; racePos.b1 += 2.3 + Math.random()*2.1; racePos.b2 += 2 + Math.random()*2.2;
-    updR();
-    if (racePos.p >= 84 || racePos.b1 >= 84 || racePos.b2 >= 84) {
-      clearInterval(raceTimer); racing = false;
-      document.getElementById('bsr').disabled = false; document.getElementById('bbo').disabled = true;
-      if (racePos.p >= racePos.b1 && racePos.p >= racePos.b2) { state.points += 50; state.coins += 10; saveState(); document.getElementById('rs').textContent = '🏆 Sieg! +50 Punkte & +10 Münzen!'; }
-      else document.getElementById('rs').textContent = 'Knapp! Nochmal mit Boost!';
-    }
-  }, 150);
+  cleanupGame();
+  raceState = {
+    running: true,
+    progress: 0,
+    speed: 0.92,
+    boostUntil: 0,
+    stumbleUntil: 0,
+    jumpUntil: 0,
+    cleared: 0,
+    hits: 0,
+    spawnCooldown: 24,
+    obstacles: [],
+    nextId: 1,
+    lastTick: Date.now()
+  };
+  const obsLayer = document.getElementById('sprint-obstacles');
+  if (obsLayer) obsLayer.innerHTML = '';
+  setSprintStatus('Los geht’s! Hindernisse antippen!');
+  updateRaceButtons();
+
+  raceLoop = setInterval(tickRace, 50);
 }
+
+function setSprintStatus(msg) {
+  const el = document.getElementById('sprint-status');
+  if (el) el.textContent = msg;
+}
+
+function handleTrackTap(event) {
+  if (!raceState.running) return;
+  // If user tapped directly on an obstacle, obstacle click handler handles it
+  if (event.target && event.target.closest('.sprint-obstacle')) return;
+  // Otherwise, jump the nearest upcoming obstacle within reach (x between 12% and 56%)
+  const candidate = raceState.obstacles.find(o => !o.cleared && !o.hit && o.x >= 10 && o.x <= 58);
+  if (candidate) {
+    jumpObstacle(candidate.id);
+  } else {
+    triggerJumpAnim();
+  }
+}
+
+function jumpObstacle(id) {
+  if (!raceState.running) return;
+  const obs = raceState.obstacles.find(o => o.id === id);
+  if (!obs || obs.cleared || obs.hit) return;
+  obs.cleared = true;
+  raceState.cleared++;
+  state.points += 5;
+  if (state.points > state.highScore) state.highScore = state.points;
+  saveState();
+  triggerJumpAnim();
+  setSprintStatus(`✨ ${obs.label} übersprungen! (+5 ⭐)`);
+  const el = document.getElementById('obs-' + id);
+  if (el) el.classList.add('cleared');
+  const clearedEl = document.getElementById('hud-cleared');
+  if (clearedEl) clearedEl.textContent = `${raceState.cleared} Sprünge`;
+}
+
+function triggerJumpAnim() {
+  const now = Date.now();
+  raceState.jumpUntil = now + 420;
+  const runner = document.getElementById('sprint-runner');
+  if (runner) {
+    runner.classList.remove('stumble');
+    runner.classList.add('jump');
+  }
+}
+
 function boostRace() {
-  if (!racing || state.coins < 5) return;
-  state.coins -= 5; saveState(); racePos.p += 9; updR();
+  if (!raceState.running || state.coins < 5) return;
+  state.coins -= 5;
+  saveState();
+  raceState.boostUntil = Date.now() + 2600;
+  raceState.progress = Math.min(100, raceState.progress + 7);
+  setSprintStatus('⚡ Turbo-Boost aktiv! Eichi zieht davon!');
+  updateRaceButtons();
 }
-function updR() {
-  document.getElementById('rp').style.left = Math.min(84, racePos.p) + '%';
-  document.getElementById('rb1').style.left = Math.min(84, racePos.b1) + '%';
-  document.getElementById('rb2').style.left = Math.min(84, racePos.b2) + '%';
+
+function spawnObstacle() {
+  const tpl = OBSTACLES[Math.floor(Math.random() * OBSTACLES.length)];
+  const id = raceState.nextId++;
+  const obs = { id, kind: tpl.kind, icon: tpl.icon, label: tpl.label, x: 104, cleared: false, hit: false };
+  raceState.obstacles.push(obs);
+
+  const layer = document.getElementById('sprint-obstacles');
+  if (!layer) return;
+  const btn = document.createElement('button');
+  btn.type = 'button';
+  btn.className = 'sprint-obstacle';
+  btn.id = 'obs-' + id;
+  btn.style.left = obs.x + '%';
+  btn.innerHTML = `<span>${obs.icon}</span><span class="sprint-obstacle-label">${obs.label}</span>`;
+  btn.addEventListener('click', (ev) => {
+    ev.stopPropagation();
+    jumpObstacle(id);
+  });
+  layer.appendChild(btn);
+}
+
+function tickRace() {
+  if (!raceState.running) return;
+  const now = Date.now();
+  const isBoosting = now < raceState.boostUntil;
+  const isStumbling = now < raceState.stumbleUntil;
+
+  let step = raceState.speed;
+  if (isBoosting) step *= 1.85;
+  if (isStumbling) step *= 0.35;
+
+  raceState.progress = Math.min(100, raceState.progress + step * 0.42);
+
+  // Spawn obstacles
+  raceState.spawnCooldown--;
+  if (raceState.spawnCooldown <= 0 && raceState.progress < 90) {
+    spawnObstacle();
+    raceState.spawnCooldown = 26 + Math.floor(Math.random() * 18);
+  }
+
+  // Move obstacles & check collisions
+  const obsSpeed = isBoosting ? 3.4 : (isStumbling ? 1.1 : 2.35);
+  raceState.obstacles.forEach(obs => {
+    obs.x -= obsSpeed;
+    const el = document.getElementById('obs-' + obs.id);
+    if (el) el.style.left = obs.x + '%';
+
+    if (!obs.cleared && !obs.hit && obs.x <= 18 && obs.x >= 9) {
+      if (now < raceState.jumpUntil) {
+        obs.cleared = true;
+        raceState.cleared++;
+        if (el) el.classList.add('cleared');
+      } else {
+        obs.hit = true;
+        raceState.hits++;
+        raceState.stumbleUntil = now + 650;
+        raceState.progress = Math.max(0, raceState.progress - 4);
+        setSprintStatus(`💥 Gestolpert an ${obs.label}! Schnell antippen zum Springen!`);
+        if (el) el.style.opacity = '0.45';
+      }
+    }
+  });
+
+  // Cleanup offscreen obstacles
+  raceState.obstacles = raceState.obstacles.filter(obs => {
+    if (obs.x < -18) {
+      const el = document.getElementById('obs-' + obs.id);
+      if (el) el.remove();
+      return false;
+    }
+    return true;
+  });
+
+  // Update runner visual state
+  const runner = document.getElementById('sprint-runner');
+  if (runner) {
+    runner.style.left = (6 + raceState.progress * 0.72) + '%';
+    runner.classList.toggle('jump', now < raceState.jumpUntil);
+    runner.classList.toggle('stumble', now < raceState.stumbleUntil);
+    runner.classList.toggle('boost-glow', isBoosting);
+  }
+
+  const fill = document.getElementById('sprint-progress-fill');
+  if (fill) fill.style.width = raceState.progress + '%';
+  const distEl = document.getElementById('hud-dist');
+  if (distEl) distEl.textContent = Math.round(raceState.progress) + '%';
+
+  updateRaceButtons();
+
+  if (raceState.progress >= 100) {
+    finishRace();
+  }
+}
+
+function finishRace() {
+  cleanupGame();
+  const bonusCoins = raceState.hits === 0 ? 15 : (raceState.hits <= 2 ? 10 : 5);
+  const bonusPoints = Math.max(20, raceState.cleared * 10 - raceState.hits * 10);
+  state.coins += bonusCoins;
+  state.points += bonusPoints;
+  if (state.points > state.highScore) state.highScore = state.points;
+  saveState();
+
+  const medalImg = raceState.hits <= 1 ? 'assets/eichi-erfolg.webp' : 'assets/eichi-tipp.webp';
+  document.getElementById('app').innerHTML = `
+    <div class="card" style="text-align:center;">
+      <img src="${medalImg}" alt="Eichi im Ziel" class="eichi-success-img" onerror="this.style.display='none';">
+      <h2 style="margin:6px 0;">🏆 Ziel erreicht!</h2>
+      <p style="color:var(--muted);margin:0 0 12px;">
+        Übersprungene Hindernisse: <b>${raceState.cleared}</b> • Stolperer: <b>${raceState.hits}</b>
+      </p>
+      <div class="feedback ok" style="margin-bottom:14px;">
+        +${bonusCoins} Münzen 🪙 und +${bonusPoints} Punkte ⭐ erhalten!
+      </div>
+      <div class="grid-2">
+        <button type="button" class="btn btn-primary" onclick="startRace()">🔄 Nochmal laufen</button>
+        <button type="button" class="btn btn-secondary" onclick="navigate('path')">🗺️ Zum Lernpfad</button>
+      </div>
+    </div>
+  `;
 }
 
 saveState();

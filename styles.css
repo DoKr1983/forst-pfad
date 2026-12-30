@@ -681,3 +681,130 @@ header {
   border-color: var(--success);
   background: var(--success-soft);
 }
+
+
+/* === Wald-Sprint: Hindernis-Klicks (Reaktionsspiel) === */
+.sprint-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.sprint-hud {
+  display: flex;
+  gap: 8px;
+  font-size: 0.85rem;
+  font-weight: 800;
+}
+.hud-chip {
+  background: var(--primary-soft);
+  color: var(--primary);
+  padding: 4px 10px;
+  border-radius: 999px;
+}
+.hud-chip.gold {
+  background: var(--accent-soft);
+  color: #92400e;
+}
+.sprint-track {
+  position: relative;
+  background: linear-gradient(180deg, #e8f1ec 0%, #f5f2ea 72%, #d8cbb8 73%, #cbb89d 100%);
+  border: 2px solid var(--border);
+  border-radius: 16px;
+  height: 176px;
+  overflow: hidden;
+  margin: 12px 0;
+  cursor: pointer;
+  user-select: none;
+}
+.sprint-finish {
+  position: absolute;
+  right: 14px;
+  top: 0;
+  bottom: 0;
+  width: 8px;
+  background: repeating-linear-gradient(0deg, #1c2420 0 8px, #ffffff 8px 16px);
+  opacity: 0.7;
+  z-index: 1;
+}
+.sprint-runner {
+  position: absolute;
+  bottom: 26px;
+  left: 8%;
+  width: 66px;
+  height: 66px;
+  object-fit: contain;
+  z-index: 4;
+  transition: transform 0.16s ease, left 0.12s linear;
+  filter: drop-shadow(0 4px 6px rgba(0, 0, 0, 0.22));
+}
+.sprint-runner.jump {
+  transform: translateY(-56px) rotate(-8deg);
+}
+.sprint-runner.stumble {
+  transform: translateY(4px) rotate(12deg);
+  filter: drop-shadow(0 2px 4px rgba(220, 38, 38, 0.45));
+}
+.sprint-runner.boost-glow {
+  filter: drop-shadow(0 0 10px rgba(245, 158, 11, 0.95));
+}
+.sprint-obstacle {
+  position: absolute;
+  bottom: 24px;
+  z-index: 5;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-width: 56px;
+  height: 56px;
+  padding: 4px 8px;
+  border-radius: 14px;
+  background: #ffffff;
+  border: 2.5px solid var(--accent-dark);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+  font-size: 1.55rem;
+  line-height: 1;
+  cursor: pointer;
+}
+.sprint-obstacle.cleared {
+  border-color: var(--success);
+  background: var(--success-soft);
+  transform: translateY(-38px) scale(1.1);
+  opacity: 0.85;
+  pointer-events: none;
+}
+.sprint-obstacle-label {
+  font-size: 0.62rem;
+  font-weight: 900;
+  color: var(--text);
+  margin-top: 2px;
+  white-space: nowrap;
+}
+.sprint-progress-bar {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 8px;
+  background: rgba(27, 77, 62, 0.14);
+}
+.sprint-progress-fill {
+  height: 100%;
+  width: 0%;
+  background: linear-gradient(90deg, var(--primary), var(--accent));
+  transition: width 0.12s linear;
+}
+.sprint-status {
+  text-align: center;
+  font-weight: 800;
+  min-height: 24px;
+  margin: 8px 0 12px;
+  color: var(--primary);
+}
+.sprint-controls {
+  display: grid;
+  grid-template-columns: 1.4fr 1fr;
+  gap: 10px;
+}
