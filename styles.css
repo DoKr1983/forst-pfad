@@ -150,6 +150,64 @@ main { max-width: 720px; margin: 0 auto; padding: 16px; }
   border: 2px dashed #cbd5e1;
   border-radius: 10px;
 }
+
+/* Interaktive Pins */
+.pin-stage {
+  position: relative;
+  display: block;
+  width: 100%;
+  border-radius: 10px;
+  overflow: hidden;
+}
+.pin-stage img {
+  width: 100%;
+  height: auto;
+  display: block;
+}
+.pin-btn {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  border: 2.5px solid #fff;
+  background: var(--primary);
+  color: #fff;
+  font-weight: 900;
+  font-size: 0.9rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  box-shadow: 0 3px 10px rgba(0, 0, 0, 0.35);
+  transition: transform 0.15s ease, background 0.15s ease;
+  z-index: 5;
+}
+.pin-btn:active { transform: translate(-50%, -50%) scale(0.92); }
+.pin-btn.active {
+  background: var(--accent);
+  transform: translate(-50%, -50%) scale(1.18);
+  z-index: 10;
+}
+.pin-btn.found { background: var(--success); }
+.pin-info {
+  background: #f0fdfa;
+  border: 2px solid var(--primary-light);
+  border-radius: 12px;
+  padding: 12px 14px;
+  margin-top: 10px;
+  text-align: left;
+}
+.pin-info-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 4px;
+}
+.pin-info-title { font-weight: 800; color: var(--primary); font-size: 1rem; }
+.pin-hint { font-size: 0.84rem; color: var(--muted); margin-top: 6px; }
+
 .mnemonic {
   background: var(--accent-soft);
   border-left: 4px solid var(--accent);

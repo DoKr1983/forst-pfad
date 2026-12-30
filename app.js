@@ -4,7 +4,14 @@ const STAGES = [
     id: 1, type: 'core', title: 'Stockwerkbau & Baumteile', img: 'assets/etappe-01.webp',
     text: 'Ein Wald ist von oben nach unten in 5 Schichten gegliedert: <b>Baumschicht</b> (über 5 m, z. B. Rotbuche, Stieleiche, Fichte), <b>Strauchschicht</b> (bis 5 m, z. B. Holunder, Haselnuss), <b>Krautschicht</b> (bis 1 m, z. B. Waldsauerklee, Farne), <b>Moosschicht</b> und <b>Boden-/Wurzelschicht</b> (Würmer, Asseln, Wurzeln).',
     mnemonic: 'Von oben nach unten: <b>B</b>äume <b>s</b>tehen <b>k</b>urz <b>m</b>it <b>W</b>urzeln.',
-    checks: ['q13', 'q17', 'q9']
+    checks: ['q13', 'q17', 'q9'],
+    pins: [
+      { id: 1, label: 'Baumschicht', top: 24, left: 52, info: '<b>Höhe:</b> über 5 m (bis ca. 40 m).<br><b>Beispiele:</b> Rotbuche, Stieleiche, Fichte, Kiefer, Birke.' },
+      { id: 2, label: 'Strauchschicht', top: 50, left: 52, info: '<b>Höhe:</b> bis ca. 5 m.<br><b>Beispiele:</b> Holunder, Haselnuss, Eberesche, Brombeere.' },
+      { id: 3, label: 'Krautschicht', top: 64, left: 52, info: '<b>Höhe:</b> bis ca. 1 m.<br><b>Beispiele:</b> Waldsauerklee, Maiglöckchen, Wald-Erdbeere, Farne.' },
+      { id: 4, label: 'Moosschicht', top: 75, left: 52, info: '<b>Höhe:</b> dicht am Boden.<br><b>Beispiele:</b> Goldenes Frauenhaarmoos, Pilze, Totholz-Bewohner.' },
+      { id: 5, label: 'Boden- / Wurzelschicht', top: 89, left: 52, info: '<b>Bereich:</b> im Erdboden.<br><b>Beispiele:</b> Baumwurzeln, Regenwürmer, Asseln, Bodenpilze.' }
+    ]
   },
   {
     id: 2, type: 'core', title: 'Fichte, Tanne & Bestimmung', img: 'assets/etappe-02.webp',
@@ -213,6 +220,26 @@ function renderPath() {
 
 function openStage(id) {
   const s = STAGES.find(x => x.id === id);
+  const hasPins = Array.isArray(s.pins) && s.pins.length > 0;
+  const mediaHtml = hasPins
+    ? `
+      <div class="pin-stage">
+        <img src="${s.img}" alt="${s.title}" onerror="this.style.display='none';this.parentElement.nextElementSibling.style.display='block';">
+        ${s.pins.map(p => `<button class="pin-btn" id="pin-${p.id}" style="top:${p.top}%;left:${p.left}%;" onclick="selectPin(${s.id}, ${p.id})">${p.id}</button>`).join('')}
+      </div>
+      <div class="media-placeholder" style="display:none;">
+        🖼️ Platzhalter für <b>${s.img}</b><br>Lade das Bild einfach in den Ordner <code>assets/</code> hoch.
+      </div>
+      <div class="pin-hint">Tippe die Zahlen-Pins 1–${s.pins.length} auf dem Bild an!</div>
+      <div id="pin-info" class="pin-info hidden"></div>
+    `
+    : `
+      <img src="${s.img}" alt="${s.title}" onerror="this.style.display='none';this.nextElementSibling.style.display='block';">
+      <div class="media-placeholder" style="display:none;">
+        🖼️ Platzhalter für <b>${s.img}</b><br>Lade das Bild einfach in den Ordner <code>assets/</code> hoch.
+      </div>
+    `;
+
   document.getElementById('app').innerHTML = `
     <div class="card">
       <button class="btn btn-outline btn-sm" style="margin-bottom:10px;" onclick="renderPath()">← Zurück zum Pfad</button>
@@ -223,16 +250,35 @@ function openStage(id) {
         </div>
         <button class="btn btn-secondary btn-sm" onclick="speakDE('${s.title}. ' + STAGES.find(x=>x.id===${s.id}).text)">🔊</button>
       </div>
-      <div class="media-box">
-        <img src="${s.img}" alt="${s.title}" onerror="this.style.display='none';this.nextElementSibling.style.display='block';">
-        <div class="media-placeholder" style="display:none;">
-          🖼️ Platzhalter für <b>${s.img}</b><br>Lade das Bild einfach in den Ordner <code>assets/</code> hoch.
-        </div>
-      </div>
+      <div class="media-box">${mediaHtml}</div>
       <p style="font-size:0.98rem;">${s.text}</p>
       <div class="mnemonic">💡 ${s.mnemonic}</div>
       <button class="btn btn-primary" style="margin-top:16px;" onclick="startStageCheck(${s.id})">Verstanden → Mini-Check starten</button>
     </div>
+  `;
+}
+
+function selectPin(stageId, pinId) {
+  const s = STAGES.find(x => x.id === stageId);
+  if (!s || !s.pins) return;
+  const p = s.pins.find(x => x.id === pinId);
+  if (!p) return;
+
+  document.querySelectorAll('.pin-btn').forEach(b => b.classList.remove('active'));
+  const activeBtn = document.getElementById('pin-' + pinId);
+  if (activeBtn) {
+    activeBtn.classList.add('active');
+    activeBtn.classList.add('found');
+  }
+
+  const box = document.getElementById('pin-info');
+  box.classList.remove('hidden');
+  box.innerHTML = `
+    <div class="pin-info-head">
+      <span class="pin-info-title">${p.id}. ${p.label}</span>
+      <button class="btn btn-secondary btn-sm" onclick="speakDE('${p.label}. ${p.info.replace(/'/g, '')}')">🔊</button>
+    </div>
+    <div style="font-size:0.92rem;">${p.info}</div>
   `;
 }
 
