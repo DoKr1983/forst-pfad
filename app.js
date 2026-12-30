@@ -1060,7 +1060,7 @@ function finishRace() {
         +${bonusCoins} Münzen 🪙 und +${bonusPoints} Punkte ⭐ erhalten!
       </div>
       <div class="grid-2">
-        <button type="button" class="btn btn-primary" onclick="startRace()">🔄 Nochmal laufen</button>
+        <button type="button" class="btn btn-primary" onclick="renderGame(); startRace();">🔄 Nochmal laufen</button>
         <button type="button" class="btn btn-secondary" onclick="navigate('path')">🗺️ Zum Lernpfad</button>
       </div>
     </div>
